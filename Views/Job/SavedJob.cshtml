@@ -1,0 +1,72 @@
+﻿@model IEnumerable<ElevateWorkForcePortal.Models.SavedJob>
+@{
+    ViewData["Title"] = "Saved Jobs";
+}
+
+<div class="container py-4">
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold">Saved <span class="text-primary">Jobs</span></h1>
+        <p class="lead text-muted">Jobs you've saved for later</p>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-bookmark fa-4x text-muted mb-3"></i>
+            <h3>No Saved Jobs</h3>
+            <p class="text-muted">Start saving jobs you're interested in</p>
+            <a asp-action="Index" class="btn btn-primary">Browse Jobs</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var saved in Model)
+            {
+                <div class="col-md-6">
+                    <div class="card bg-dark text-white border-0 shadow-lg">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title fw-bold">@saved.Job?.Title</h5>
+                                <span class="badge bg-primary">@saved.Job?.JobType</span>
+                            </div>
+                            <p class="text-muted mb-2">
+                                <i class="fas fa-building me-2"></i>@saved.Job?.Company?.CompanyName
+                            </p>
+                            <p class="text-muted mb-2">
+                                <i class="fas fa-map-marker-alt me-2"></i>@saved.Job?.Location
+                            </p>
+                            <p class="text-muted mb-3">
+                                <i class="fas fa-rupee-sign me-2"></i>@saved.Job?.SalaryRange
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar-alt me-1"></i>
+                                    Saved: @saved.SavedDate.ToString("MMM dd, yyyy")
+                                </small>
+                                <div>
+                                    <a asp-action="Details" asp-route-id="@saved.JobId" class="btn btn-sm btn-outline-primary me-2">
+                                        View Job
+                                    </a>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="removeSavedJob(@saved.JobId)">
+                                        <i class="fas fa-trash"></i> Remove
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<script>
+    function removeSavedJob(jobId) {
+        if (confirm('Remove this job from saved?')) {
+            $.post('/Job/SaveJob', { jobId: jobId }, function() {
+                location.reload();
+            });
+        }
+    }
+</script>
